@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>吴山石合成价格计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.92);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 25px;
+        }
+        
+        .rule-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .input-field {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-reset {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+        }
+        
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .result-table th {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .result-table td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .result-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .result-table tr:hover {
+            background-color: #e9f7fe;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            color: #7f8c8d;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .btn-container {
+                flex-direction: column;
+            }
+            
+            .result-table {
+                font-size: 14px;
+            }
+            
+            .result-table th, .result-table td {
+                padding: 8px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>吴山石合成价格计算器</h1>
+            <div class="subtitle">网页版 - 合成价格一目了然</div>
+        </header>
+        
+        <div class="content">
+            <div class="rule-box">
+                <p><strong>合成规则:</strong> 2个低级吴山石合成1个高级吴山石，每提升一级价格翻倍</p>
+            </div>
+            
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="level">起始吴山石等级 (1-9)</label>
+                    <input type="number" id="level" min="1" max="9" placeholder="请输入1-9之间的数字">
+                    <div class="error-message" id="level-error">请输入1-9之间的数字!</div>
+                </div>
+                
+                <div class="input-field">
+                    <label for="price">起始吴山石价格 (元宝)</label>
+                    <input type="number" id="price" min="1" placeholder="请输入有效的数字价格">
+                    <div class="error-message" id="price-error">请输入有效的数字价格!</div>
+                </div>
+            </div>
+            
+            <div class="btn-container">
+                <button class="btn" id="calculate-btn">计算价格</button>
+                <button class="btn btn-reset" id="reset-btn">重新计算</button>
+            </div>
+            
+            <div id="result-container" style="display: none;">
+                <h2 style="margin: 25px 0 15px; text-align: center; color: #2c3e50;">吴山石合成价格表</h2>
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th>等级</th>
+                            <th>价格(元宝)</th>
+                            <th>5块吴山石价格(元宝)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="result-body">
+                        <!-- 结果将通过JavaScript动态填充 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2025 吴山石合成价格计算器 - 网页版</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const levelInput = document.getElementById('level');
+            const priceInput = document.getElementById('price');
+            const levelError = document.getElementById('level-error');
+            const priceError = document.getElementById('price-error');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultContainer = document.getElementById('result-container');
+            const resultBody = document.getElementById('result-body');
+            
+            // 计算按钮点击事件
+            calculateBtn.addEventListener('click', function() {
+                // 清除之前的错误信息
+                levelError.style.display = 'none';
+                priceError.style.display = 'none';
+                
+                // 获取输入值
+                const level = parseInt(levelInput.value);
+                const price = parseInt(priceInput.value);
+                
+                // 验证输入
+                let isValid = true;
+                
+                if (isNaN(level) || level < 1 || level > 9) {
+                    levelError.style.display = 'block';
+                    isValid = false;
+                }
+                
+                if (isNaN(price) || price <= 0) {
+                    priceError.style.display = 'block';
+                    isValid = false;
+                }
+                
+                if (!isValid) return;
+                
+                // 计算结果
+                calculatePrices(level, price);
+                
+                // 显示结果
+                resultContainer.style.display = 'block';
+            });
+            
+            // 重置按钮点击事件
+            resetBtn.addEventListener('click', function() {
+                levelInput.value = '';
+                priceInput.value = '';
+                levelError.style.display = 'none';
+                priceError.style.display = 'none';
+                resultContainer.style.display = 'none';
+            });
+            
+            // 计算价格函数
+            function calculatePrices(startLevel, startPrice) {
+                // 清空之前的结果
+                resultBody.innerHTML = '';
+                
+                let currentLevel = startLevel;
+                let currentPrice = startPrice;
+                
+                // 生成表格行
+                while (currentLevel <= 10) {
+                    const fivePrice = currentPrice * 5;
+                    
+                    const row = document.createElement('tr');
+                    
+                    // 等级列
+                    const levelCell = document.createElement('td');
+                    levelCell.textContent = `${currentLevel}级`;
+                    
+                    // 价格列 - 直接显示数字，不使用千位分隔符
+                    const priceCell = document.createElement('td');
+                    priceCell.textContent = currentPrice;
+                    
+                    // 5块价格列 - 直接显示数字，不使用千位分隔符
+                    const fivePriceCell = document.createElement('td');
+                    fivePriceCell.textContent = fivePrice;
+                    
+                    // 添加到行
+                    row.appendChild(levelCell);
+                    row.appendChild(priceCell);
+                    row.appendChild(fivePriceCell);
+                    
+                    // 添加到表格体
+                    resultBody.appendChild(row);
+                    
+                    // 计算下一级
+                    currentLevel++;
+                    currentPrice *= 2;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
